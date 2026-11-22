@@ -1,0 +1,358 @@
+/* ==========================================
+   UNIQUE NUELLA STOCK MANAGEMENT SYSTEM
+   Professional Dashboard Styles
+========================================== */
+
+/* 1. GLOBAL SETTINGS */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    color: #1e293b;
+    min-height: 100vh;
+}
+
+/* 2. HEADER */
+
+header {
+    background: #172554;
+    color: #ffffff;
+    padding: 25px 40px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
+}
+
+header h1 {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+header p {
+    margin-top: 6px;
+    font-size: 14px;
+    color: #cbd5e1;
+}
+
+/* 3. MAIN CONTAINER */
+
+main {
+    max-width: 1250px;
+    margin: 35px auto;
+    padding: 0 25px;
+}
+
+main > h2 {
+    font-size: 25px;
+    margin-bottom: 25px;
+    color: #172554;
+}
+
+/* 4. DASHBOARD CARDS */
+
+main > section:nth-of-type(1),
+main > section:nth-of-type(2) {
+    display: inline-block;
+    width: calc(50% - 13px);
+    vertical-align: top;
+    margin-right: 8px;
+    min-height: 125px;
+}
+
+main > section:nth-of-type(2) {
+    margin-right: 0;
+}
+
+main > section {
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 15px rgba(15, 23, 42, 0.05);
+}
+
+main > section h2 {
+    font-size: 20px;
+    color: #172554;
+    margin-bottom: 20px;
+}
+
+main > section h3 {
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 12px;
+}
+
+main > section h3 + p {
+    font-size: 32px;
+    font-weight: 700;
+    color: #172554;
+}
+
+/* 5. FORMS */
+
+form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 20px;
+    align-items: center;
+}
+
+form label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #475569;
+}
+
+form input,
+form select {
+    width: 100%;
+    padding: 13px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    outline: none;
+    font-size: 14px;
+    color: #1e293b;
+}
+
+form input:focus,
+form select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* 6. BUTTONS */
+
+button {
+    background: #172554;
+    color: white;
+    border: none;
+    padding: 14px 20px;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+button:hover {
+    background: #2563eb;
+}
+
+#productForm button,
+#stockForm button {
+    grid-column: 1 / -1;
+    width: 100%;
+}
+
+/* 7. SEARCH */
+
+#search {
+    width: 100%;
+    max-width: 400px;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    outline: none;
+    margin-bottom: 15px;
+}
+
+#search:focus {
+    border-color: #2563eb;
+}
+
+/* 8. TABLE */
+
+table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+    background: #ffffff;
+}
+
+table thead {
+    background: #eff4fb;
+}
+
+table th {
+    color: #334155;
+    font-weight: 700;
+    text-align: left;
+}
+
+table th,
+table td {
+    padding: 16px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 14px;
+}
+
+table tbody tr:hover {
+    background: #f8fafc;
+}
+
+/* 9. MOBILE RESPONSIVENESS */
+
+@media (max-width: 700px) {
+
+    header {
+        padding: 22px;
+    }
+
+    main {
+        margin: 20px auto;
+        padding: 0 12px;
+    }
+
+    main > section:nth-of-type(1),
+    main > section:nth-of-type(2) {
+        display: block;
+        width: 100%;
+        margin-right: 0;
+    }
+
+    form {
+        grid-template-columns: 1fr;
+    }
+
+    #productForm button,
+    #stockForm button {
+        grid-column: 1;
+    }
+
+    main > section {
+        padding: 18px;
+    }
+
+    table th,
+    table td {
+        padding: 12px;
+    }
+}
+
+/* UNIQUE NUELLA LOGIN PAGE */
+
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #f1f5f9;
+    padding: 20px;
+}
+
+.login-container {
+    background: #ffffff;
+    width: 100%;
+    max-width: 420px;
+    padding: 40px 30px;
+    border-radius: 16px;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.08);
+    text-align: center;
+}
+
+.login-logo {
+    width: 65px;
+    height: 65px;
+    background: #123b2a;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto 20px;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.login-container h1 {
+    font-size: 23px;
+    color: #123b2a;
+    margin-bottom: 8px;
+}
+
+.login-subtitle {
+    color: #64748b;
+    margin-bottom: 30px;
+}
+
+.login-container .form-group {
+    text-align: left;
+    margin-bottom: 20px;
+}
+
+.login-container label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.login-container input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 15px;
+    box-sizing: border-box;
+}
+
+.password-wrapper {
+    position: relative;
+}
+
+.password-wrapper input {
+    padding-right: 65px;
+}
+
+#togglePassword {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #123b2a;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.login-button {
+    width: 100%;
+    padding: 14px;
+    background: #123b2a;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.login-button:hover {
+    background: #1b5a3e;
+}
+
+#loginMessage {
+    color: #b45309;
+    margin-top: 15px;
+    font-size: 13px;
+}
+
+.login-footer {
+    margin-top: 25px;
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+@media (max-width: 480px) {
+    .login-container {
+        padding: 30px 20px;
+    }
+}
