@@ -1,185 +1,164 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Unique Nuella | Stock Management</title>
-
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-<header>
-    <h1>UNIQUE NUELLA</h1>
-    <p>Stock Management System</p>
+<header class="dashboard-header">
+    <div>
+        <h1>UNIQUE NUELLA</h1>
+        <p>Stock Management System</p>
+    </div>
 </header>
 
-<main>
+<main class="dashboard-container">
 
-    <h2>Stock Dashboard</h2>
-
-    <!-- TOTAL PRODUCTS -->
-    <section>
-        <h3>Total Products</h3>
-        <p id="totalProducts">0</p>
+    <!-- DASHBOARD SUMMARY -->
+    <section class="dashboard-section">
+        <h2>Dashboard Overview</h2>
+        <div class="dashboard-cards">
+            <div class="dashboard-card">
+                <h3>Total Products</h3>
+                <p id="totalProducts">0</p>
+            </div>
+        </div>
     </section>
 
     <!-- PRODUCT BALANCE SEARCH -->
-    <section>
-
-        <h2>Search Product Balance</h2>
-
-        <label for="balanceSearch">Search Product</label>
-
-        <input
-            type="search"
-            id="balanceSearch"
-            placeholder="Search product e.g. 3k Asom..."
-            oninput="searchProductBalance()"
-        >
-
-        <div id="balanceResult">
-            <p>Search for a product to view its balance.</p>
+    <section class="dashboard-section">
+        <h2>Check Product Balance</h2>
+        <div class="form-group">
+            <label for="balanceSearch">Search Product</label>
+            <input type="text" id="balanceSearch"
+                placeholder="Search for a product..."
+                autocomplete="off">
         </div>
-
+        <div id="balanceResult">
+            Search for a product to view its balance.
+        </div>
     </section>
 
     <!-- ADD NEW PRODUCT -->
-    <section>
-
+    <section class="dashboard-section" id="addProductSection">
         <h2>Add New Product</h2>
-
         <form id="productForm">
-
-            <label for="productName">Product Name</label>
-
-            <input
-                type="text"
-                id="productName"
-                placeholder="Enter product name"
-                required
-            >
-
-            <button type="button" onclick="addProduct()">
+            <div class="form-group">
+                <label for="productName">Product Name</label>
+                <input type="text" id="productName"
+                    placeholder="Enter product name" required>
+            </div>
+            <button type="submit" class="login-button">
                 Add Product
             </button>
-
         </form>
-
     </section>
 
-    <!-- GOODS IN AND GOODS OUT -->
-    <section>
-
-        <h2>Record Goods IN / OUT</h2>
+    <!-- RECORD STOCK TRANSACTION -->
+    <section class="dashboard-section" id="stockSection">
+        <h2>Record Stock Transaction</h2>
 
         <form id="stockForm">
 
-            <!-- SEARCHABLE PRODUCT SELECTOR -->
-            <label for="productSearch">
-                Search and Select Product
-            </label>
+            <div class="form-group">
+                <label for="productSearch">Search and Select Product</label>
+                <input type="text" id="productSearch"
+                    placeholder="Type product name..."
+                    autocomplete="off" required>
 
-            <input
-                type="search"
-                id="productSearch"
-                placeholder="Type product name e.g. 3k..."
-                autocomplete="off"
-            >
+                <div id="productSuggestions"></div>
 
-            <div id="productSuggestions"></div>
+                <select id="productSelect" hidden>
+                    <option value="">Select product</option>
+                </select>
+            </div>
 
-            <!-- ACTUAL PRODUCT SELECTION -->
-            <select id="productSelect" required hidden>
-                <option value="">Select product</option>
-            </select>
+            <div class="form-group">
+                <label for="movementType">Movement Type</label>
+                <select id="movementType" required>
+                    <option value="">Choose movement</option>
+                    <option value="IN">Goods IN</option>
+                    <option value="OUT">Goods OUT</option>
+                </select>
+            </div>
 
-            <label for="movementType">
-                Transaction Type
-            </label>
+            <div class="form-group">
+                <label for="quantity">Quantity</label>
+                <input type="number" id="quantity"
+                    min="1" step="1"
+                    placeholder="Enter quantity" required>
+            </div>
 
-            <select id="movementType" required>
+            <div class="form-group">
+                <label for="customer">Buyer / Customer Name</label>
+                <input type="text" id="customer"
+                    placeholder="e.g. Wholesale or Vivian">
+            </div>
 
-                <option value="IN">Goods IN</option>
-                <option value="OUT">Goods OUT</option>
+            <div class="form-group">
+                <label for="date">Transaction Date</label>
+                <input type="date" id="date" required>
+            </div>
 
-            </select>
-
-            <label for="quantity">Quantity</label>
-
-            <input
-                type="number"
-                id="quantity"
-                min="1"
-                step="1"
-                placeholder="Enter quantity"
-                required
-            >
-
-            <label for="customer">Customer Name</label>
-
-            <input
-                type="text"
-                id="customer"
-                placeholder="Enter customer name"
-            >
-
-            <label for="date">Transaction Date</label>
-
-            <input
-                type="date"
-                id="date"
-                required
-            >
-
-            <button type="submit">
+            <button type="submit" class="login-button">
                 Save Transaction
             </button>
 
         </form>
-
     </section>
 
-    <!-- STOCK TRANSACTION HISTORY -->
-    <section>
-
+    <!-- TRANSACTION HISTORY -->
+    <section class="dashboard-section">
         <h2>Stock Transaction History</h2>
 
-        <input
-            type="search"
-            id="search"
-            placeholder="Search product or customer..."
-            oninput="renderTransactions()"
-        >
+        <div class="form-group">
+            <label for="search">Search Transaction History</label>
+            <input type="text" id="search"
+                placeholder="Search by product or customer..."
+                autocomplete="off">
+        </div>
 
-        <div style="overflow-x:auto;">
-
+        <div class="table-container">
             <table>
-
                 <thead>
                     <tr>
                         <th>Date</th>
                         <th>Product</th>
                         <th>Customer</th>
-                        <th>IN</th>
-                        <th>OUT</th>
+                        <th>Goods IN</th>
+                        <th>Goods OUT</th>
                         <th>Balance</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
 
-                <tbody id="stockRecords"></tbody>
-
+                <tbody id="stockRecords">
+                    <tr>
+                        <td colspan="7">Loading transactions...</td>
+                    </tr>
+                </tbody>
             </table>
-
         </div>
-
     </section>
 
 </main>
 
+<footer class="dashboard-footer">
+    <p>UNIQUE NUELLA STOCK MANAGEMENT SYSTEM</p>
+    <p>Secure Business Inventory Management</p>
+</footer>
+
+<!-- SUPABASE LIBRARY -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- SUPABASE CONNECTION -->
+<script src="supabase.js"></script>
+
+<!-- APPLICATION LOGIC -->
 <script src="script.js"></script>
 
 </body>

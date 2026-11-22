@@ -40,7 +40,7 @@
                 </div>
             </div>
 
-            <button type="submit" class="login-button">
+            <button type="submit" class="login-button" id="loginButton">
                 Login
             </button>
 
@@ -52,26 +52,77 @@
         </p>
     </div>
 
+    <!-- Supabase library -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- Your Supabase connection -->
+    <script src="supabase.js"></script>
+
     <script>
-        const password = document.getElementById("password");
+        const passwordInput = document.getElementById("password");
         const toggle = document.getElementById("togglePassword");
+        const loginForm = document.getElementById("loginForm");
+        const loginMessage = document.getElementById("loginMessage");
+        const loginButton = document.getElementById("loginButton");
 
         toggle.addEventListener("click", function () {
-            if (password.type === "password") {
-                password.type = "text";
+            if (passwordInput.type === "password") {
+                passwordInput.type = "text";
                 toggle.textContent = "Hide";
             } else {
-                password.type = "password";
+                passwordInput.type = "password";
                 toggle.textContent = "Show";
             }
         });
 
-        document.getElementById("loginForm")
-            .addEventListener("submit", function(event) {
-                event.preventDefault();
-                document.getElementById("loginMessage").textContent =
-                    "Authentication will be connected in the next step.";
-            });
+        loginForm.addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const email = document.getElementById("email").value.trim();
+            const password = passwordInput.value;
+
+            loginButton.disabled = true;
+            loginButton.textContent = "Logging in...";
+            loginMessage.textContent = "";
+
+            try {
+                const { data, error } =
+                    await supabaseClient.auth.signInWithPassword({
+                        email: email,
+                        password: password
+                    });
+
+                if (error) throw error;
+
+                const { data: profile, error: profileError } =
+                    await supabaseClient
+                        .from("profiles")
+                        .select("full_name, role")
+                        .eq("id", data.user.id)
+                        .single();
+
+                if (profileError || !profile) {
+                    await supabaseClient.auth.signOut();
+                    throw new Error("Your user profile was not found. Contact the administrator.");
+                }
+
+                if (!["admin", "viewer"].includes(profile.role)) {
+                    await supabaseClient.auth.signOut();
+                    throw new Error("Your account does not have a valid role.");
+                }
+
+                sessionStorage.setItem("userRole", profile.role);
+
+                window.location.href = "index.html";
+
+            } catch (error) {
+                loginMessage.textContent =
+                    error.message || "Login failed. Please try again.";
+
+                loginButton.disabled = false;
+                loginButton.textContent = "Login";
+            }
+        });
     </script>
 
 </body>
