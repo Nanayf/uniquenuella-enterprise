@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unique Nuella | Stock Viewer</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .search-area {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .suggestions {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .suggestion-item {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-bottom: 1px solid #eee;
+            background: white;
+            text-align: left;
+            cursor: pointer;
+            color: #222;
+        }
+
+        .suggestion-item:hover {
+            background: #f1f1f1;
+        }
+
+        .suggestion-heading {
+            padding: 8px 12px;
+            background: #f5f5f5;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .no-suggestions {
+            padding: 12px;
+            color: #777;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>UNIQUE NUELLA</h1>
+        <p>Stock Management System</p>
+        <h2>Stock Viewer</h2>
+    </header>
+
+    <main>
+
+        <section>
+            <h2>Dashboard Overview</h2>
+            <div>
+                <h3>Total Products</h3>
+                <p id="totalProducts">Loading...</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>Check Product Balance</h2>
+
+            <div class="search-area">
+                <input
+                    type="text"
+                    id="balanceSearch"
+                    placeholder="Search product name..."
+                    autocomplete="off"
+                >
+                <div id="balanceSuggestions" class="suggestions"></div>
+            </div>
+
+            <div id="balanceResult"></div>
+        </section>
+
+        <section>
+            <h2>Stock Transaction History</h2>
+
+            <div class="search-area">
+                <input
+                    type="text"
+                    id="search"
+                    placeholder="Search product name or customer..."
+                    autocomplete="off"
+                >
+
+                <div id="historySuggestions" class="suggestions"></div>
+            </div>
+
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Product</th>
+                            <th>Customer</th>
+                            <th>Goods IN</th>
+                            <th>Goods OUT</th>
+                            <th>Balance</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="stockRecords">
+                        <tr>
+                            <td colspan="6">Loading records...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Unique Nuella Stock Management System</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
+
+    <script>
+        let products = [];
+        let transactions = [];
+
+        const totalProducts = document.getElementById("totalProducts");
+        const balanceSearch = document.getElementById("balanceSearch");
+        const balanceSuggestions = document.getElementById("balanceSuggestions");
+        const balanceResult = document.getElementById("balanceResult");
+
+        const historySearch = document.getElementById("search");
+        const historySuggestions = document.getElementById("historySuggestions");
+        const stockRecords = document.getElementById("stockRecords");
+
+        function getProductName(transaction) {
+            if (transaction.products && transaction.products.name) {
+                return transaction.products.name;
+            }
+
+            const product = products.find(
+                p => String(p.id) === String(transaction.product_id)
+            );
+
+            return product ? product.name : "Unknown Product";
+        }
+
+        async function loadViewer() {
+            try {
+                const { data: productData, error: productError } =
+                    await supabaseClient
+                        .from("products")
+                        .select("*")
+                        .order("name");
+
+                if (productError) throw productError;
+
+                products = productData || [];
+
+                const { data: transactionData, error: transactionError } =
+                    await supabaseClient
+                        .from("transactions")
+                        .select("*")
+                        .order("transaction_date", { ascending: false });
+
+                if (transactionError) throw transactionError;
+
+                transactions = transactionData || [];
+
+                totalProducts.textContent = products.length;
+
+                renderHistory(transactions);
+
+            } catch (error) {
+                console.error("Viewer loading error:", error);
+
+                totalProducts.textContent = "Unable to load";
+
+                stockRecords.innerHTML = `
+                    <tr>
+                        <td colspan="6">
+                            Could not load records. Please check your database access and table names.
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        function renderHistory(records) {
+            stockRecords.innerHTML = "";
+
+            if (!records.length) {
+                stockRecords.innerHTML = `
+                    <tr>
+                        <td colspan="6">No matching transactions found.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            records.forEach(transaction => {
+                const productName = getProductName(transaction);
+
+                const goodsIn =
+                    String(transaction.movement_type).toLowerCase() === "in"
+                        ? transaction.quantity
+                        : "-";
+
+                const goodsOut =
+                    String(transaction.movement_type).toLowerCase() === "out"
+                        ? transaction.quantity
+                        : "-";
+
+                const date = transaction.transaction_date
+                    ? new Date(transaction.transaction_date).toLocaleDateString()
+                    : "-";
+
+                const row = document.createElement("tr");
+
+                [
+                    date,
+                    productName,
+                    transaction.customer || "-",
+                    goodsIn,
+                    goodsOut,
+                    transaction.balance_after ?? "-"
+                ].forEach(value => {
+                    const cell = document.createElement("td");
+                    cell.textContent = value;
+                    row.appendChild(cell);
+                });
+
+                stockRecords.appendChild(row);
+            });
+        }
+
+        function showBalanceSuggestions(query) {
+            balanceSuggestions.innerHTML = "";
+            balanceResult.innerHTML = "";
+
+            const q = query.trim().toLowerCase();
+
+            if (!q) return;
+
+            const matches = products.filter(product =>
+                String(product.name).toLowerCase().includes(q)
+            ).slice(0, 8);
+
+            if (!matches.length) {
+                balanceSuggestions.innerHTML =
+                    '<div class="no-suggestions">No product found.</div>';
+                return;
+            }
+
+            matches.forEach(product => {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "suggestion-item";
+                button.textContent = product.name;
+
+                button.addEventListener("click", () => {
+                    balanceSearch.value = product.name;
+                    balanceSuggestions.innerHTML = "";
+
+                    balanceResult.textContent =
+                        product.name + " — Current Balance: " +
+                        (product.balance ?? "Not available");
+                });
+
+                balanceSuggestions.appendChild(button);
+            });
+        }
+
+        function showHistorySuggestions(query) {
+            historySuggestions.innerHTML = "";
+
+            const q = query.trim().toLowerCase();
+
+            if (!q) {
+                renderHistory(transactions);
+                return;
+            }
+
+            const productMatches = products
+                .filter(product =>
+                    String(product.name).toLowerCase().includes(q)
+                )
+                .slice(0, 5);
+
+            const customerMatches = [
+                ...new Set(
+                    transactions
+                        .map(t => String(t.customer || "").trim())
+                        .filter(Boolean)
+                )
+            ]
+                .filter(customer => customer.toLowerCase().includes(q))
+                .slice(0, 5);
+
+            const suggestions = [
+                ...productMatches.map(product => ({
+                    type: "product",
+                    value: product.name
+                })),
+                ...customerMatches.map(customer => ({
+                    type: "customer",
+                    value: customer
+                }))
+            ];
+
+            if (!suggestions.length) {
+                historySuggestions.innerHTML =
+                    '<div class="no-suggestions">No matching product or customer.</div>';
+
+                renderHistory([]);
+                return;
+            }
+
+            suggestions.forEach(suggestion => {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "suggestion-item";
+
+                button.textContent =
+                    (suggestion.type === "product" ? "Product: " : "Customer: ") +
+                    suggestion.value;
+
+                button.addEventListener("click", () => {
+                    historySearch.value = suggestion.value;
+                    historySuggestions.innerHTML = "";
+
+                    const selected = suggestion.value.toLowerCase();
+
+                    const filtered = transactions.filter(transaction => {
+                        if (suggestion.type === "product") {
+                            return getProductName(transaction).toLowerCase() === selected;
+                        }
+
+                        return String(transaction.customer || "").toLowerCase() === selected;
+                    });
+
+                    renderHistory(filtered);
+                });
+
+                historySuggestions.appendChild(button);
+            });
+
+            const partialMatches = transactions.filter(transaction =>
+                getProductName(transaction).toLowerCase().includes(q) ||
+                String(transaction.customer || "").toLowerCase().includes(q)
+            );
+
+            renderHistory(partialMatches);
+        }
+
+        balanceSearch.addEventListener("input", () => {
+            showBalanceSuggestions(balanceSearch.value);
+        });
+
+        historySearch.addEventListener("input", () => {
+            showHistorySuggestions(historySearch.value);
+        });
+
+        loadViewer();
+    </script>
+
+</body>
+</html>
